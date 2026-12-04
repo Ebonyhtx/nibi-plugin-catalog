@@ -24,6 +24,12 @@
 - 安装指南：https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md
 - 使用说明：https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html
 
+## 平台注意
+
+- Windows：官方 CLI 暂不支持 `self update`；需要升级时用 `install` 工具强制重装，或按官方安装指南重跑安装器。
+- macOS / Linux：CLI 会自行检查更新；插件只负责首次安装。
+- Linux arm64：官方 auth 参考标注 PC 设备 SDK 不支持该架构的扫码登录；已有有效 token 时业务接口仍可能可用。遇到登录失败时按官方说明处理，不要反复重试。
+
 ## 版权与商标
 
 抖音开放 CLI 的版权归抖音 / 字节跳动所有，使用受抖音开放平台条款约束。本目录中的适配器是 NIBI 维护的薄连接器，与抖音无隶属或背书关系；「抖音」「Douyin」及抖音开放平台 Logo 是其各自所有者的商标，仅用于识别上游产品。

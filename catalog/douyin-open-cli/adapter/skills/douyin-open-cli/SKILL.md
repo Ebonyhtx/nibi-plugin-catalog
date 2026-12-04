@@ -40,6 +40,11 @@ description: 通过 NIBI 的 douyin-open-cli 工具调用抖音开放平台官�
 - `video_publish`：发布视频。先传 `dry_run: true` 让用户看参数；用户明确说“确认发布”后，再传 `confirm: true`，不要自动加确认。
 - `auth_logout`：仅在用户明确要求退出登录时使用。
 
+## 平台注意
+
+- Windows 官方 CLI 不支持自升级；需要更新时调用 `install` 并传 `force: true`。
+- Linux arm64 的扫码登录在官方 auth 参考里标注为不支持（PC 设备 SDK 限制）；不要反复重试，按官方说明处理。
+
 ## 安全与错误
 
 - 不要读取、打印或传播 token、私钥、二维码内容；不要使用 CLI 的 `--debug-unsafe`。

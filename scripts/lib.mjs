@@ -8,8 +8,8 @@ import {
 import { join, relative, resolve, sep } from "node:path";
 import { deflateRawSync } from "node:zlib";
 
-export const MARKETPLACE_NAME = "nibi-integrations";
-export const DEFAULT_REPO = process.env.NIBI_INTEGRATIONS_REPO || "Ebonyhtx/nibi-integrations";
+export const MARKETPLACE_NAME = "nibi-plugin-catalog";
+export const DEFAULT_REPO = process.env.NIBI_PLUGIN_CATALOG_REPO || "Ebonyhtx/nibi-plugin-catalog";
 export const DEFAULT_RAW_BASE = `https://raw.githubusercontent.com/${DEFAULT_REPO}/main`;
 
 const PLATFORMS = new Set([
@@ -383,7 +383,7 @@ export function buildMarketplaceDoc(entries, options = {}) {
   } = options;
   return {
     name: MARKETPLACE_NAME,
-    description: "NIBI 收录的官方 CLI 与工具入口",
+    description: "NIBI 插件目录：上游官方 CLI 与工具入口",
     owner: { name: "NIBI" },
     featured: [],
     plugins: entries.map(({ entry }) => ({

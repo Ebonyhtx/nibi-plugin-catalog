@@ -32,8 +32,8 @@ function comparable(doc) {
 }
 
 const baseDoc = buildMarketplaceDoc(entries, {
-  repo: process.env.NIBI_INTEGRATIONS_REPO || existing?.sourceRepo || DEFAULT_REPO,
-  rawBase: process.env.NIBI_INTEGRATIONS_RAW_BASE || DEFAULT_RAW_BASE,
+  repo: process.env.NIBI_PLUGIN_CATALOG_REPO || existing?.sourceRepo || DEFAULT_REPO,
+  rawBase: process.env.NIBI_PLUGIN_CATALOG_RAW_BASE || DEFAULT_RAW_BASE,
   revision: existing?.revision || 0,
   generatedAt: existing?.generatedAt || new Date(0).toISOString(),
 });
@@ -52,8 +52,8 @@ if (check) {
 let doc;
 if (changed) {
   doc = buildMarketplaceDoc(entries, {
-    repo: process.env.NIBI_INTEGRATIONS_REPO || DEFAULT_REPO,
-    rawBase: process.env.NIBI_INTEGRATIONS_RAW_BASE || DEFAULT_RAW_BASE,
+    repo: process.env.NIBI_PLUGIN_CATALOG_REPO || DEFAULT_REPO,
+    rawBase: process.env.NIBI_PLUGIN_CATALOG_RAW_BASE || DEFAULT_RAW_BASE,
     revision: (existing?.revision || 0) + 1,
     generatedAt: new Date().toISOString(),
   });

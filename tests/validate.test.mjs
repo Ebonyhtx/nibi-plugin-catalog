@@ -12,16 +12,16 @@ test("catalog entry and adapter pass validation", () => {
 test("marketplace document keeps platform classification and community compatibility", () => {
   const entries = readEntries(process.cwd());
   const doc = buildMarketplaceDoc(entries, {
-    repo: "Ebonyhtx/nibi-integrations",
-    rawBase: "https://raw.githubusercontent.com/Ebonyhtx/nibi-integrations/main",
+    repo: "Ebonyhtx/nibi-plugin-catalog",
+    rawBase: "https://raw.githubusercontent.com/Ebonyhtx/nibi-plugin-catalog/main",
     revision: 1,
     generatedAt: "2026-01-01T00:00:00.000Z",
   });
-  assert.equal(doc.name, "nibi-integrations");
+  assert.equal(doc.name, "nibi-plugin-catalog");
   assert.equal(doc.plugins.length, 1);
   const plugin = doc.plugins[0];
   assert.equal(plugin.name, "douyin-open-cli");
-  assert.equal(plugin.source.repo, "Ebonyhtx/nibi-integrations");
+  assert.equal(plugin.source.repo, "Ebonyhtx/nibi-plugin-catalog");
   assert.equal(plugin.source.path, "catalog/douyin-open-cli/adapter");
   assert.equal(plugin.listing.publisherClass, "platform");
   assert.equal(plugin.listing.publisherType, "community");

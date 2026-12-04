@@ -8,7 +8,7 @@
 
 ## 信任
 
-- 本仓库是**收录源**，不是 `nibi-official` 官方市场。来自本仓库的安装件是 `community` 信任级。
+- 本仓库是**目录源**，不是 `nibi-official` 官方市场。来自本仓库的安装件是 `community` 信任级。
 - 适配器声明 `network` / `process` 等权限时，客户端按社区件规则要求用户同意。
 - 只有进入 `nibi-official` 并由 NIBI 签名的条目才是 `official` 信任。公开/社区分段是浏览属性，不是安全等级。
 

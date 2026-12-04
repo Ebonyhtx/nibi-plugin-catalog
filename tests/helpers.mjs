@@ -121,7 +121,7 @@ export function makeTarGz(entries) {
 }
 
 export function withTempDir(fn) {
-  const dir = mkdtempSync(join(tmpdir(), "nibi-integrations-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "nibi-plugin-catalog-test-"));
   return Promise.resolve()
     .then(() => fn(dir))
     .finally(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));

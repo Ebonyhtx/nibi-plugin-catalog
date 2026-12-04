@@ -1,6 +1,6 @@
 {
-  "name": "nibi-integrations",
-  "description": "NIBI 收录的官方 CLI 与工具入口",
+  "name": "nibi-plugin-catalog",
+  "description": "NIBI 插件目录：上游官方 CLI 与工具入口",
   "owner": {
     "name": "NIBI"
   },
@@ -12,10 +12,10 @@
       "paid": false,
       "source": {
         "source": "github",
-        "repo": "Ebonyhtx/nibi-integrations",
+        "repo": "Ebonyhtx/nibi-plugin-catalog",
         "path": "catalog/douyin-open-cli/adapter"
       },
-      "icon": "https://raw.githubusercontent.com/Ebonyhtx/nibi-integrations/main/assets/douyin-open-cli/logo.png",
+      "icon": "https://raw.githubusercontent.com/Ebonyhtx/nibi-plugin-catalog/main/assets/douyin-open-cli/logo.png",
       "listing": {
         "displayName_i18n": {
           "zh-CN": "抖音开放 CLI",
@@ -49,6 +49,6 @@
       }
     }
   ],
-  "revision": 1,
-  "generatedAt": "2026-12-04T05:46:15.695Z"
+  "revision": 2,
+  "generatedAt": "2026-12-04T10:40:51.901Z"
 }

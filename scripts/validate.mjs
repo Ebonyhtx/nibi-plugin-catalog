@@ -23,8 +23,8 @@ if (!existsSync(join(root, "marketplace.json"))) {
     errors.push("marketplace.json revision must be a positive integer");
   }
   const expected = buildMarketplaceDoc(entries, {
-    repo: process.env.NIBI_INTEGRATIONS_REPO || DEFAULT_REPO,
-    rawBase: process.env.NIBI_INTEGRATIONS_RAW_BASE || DEFAULT_RAW_BASE,
+    repo: process.env.NIBI_PLUGIN_CATALOG_REPO || DEFAULT_REPO,
+    rawBase: process.env.NIBI_PLUGIN_CATALOG_RAW_BASE || DEFAULT_RAW_BASE,
     revision: existing.revision,
     generatedAt: existing.generatedAt,
   });

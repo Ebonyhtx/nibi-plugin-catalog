@@ -185,8 +185,11 @@ export function createCliRunner(input) {
   async function run(args, options = {}) {
     const { timeoutMs = 120000, waitMs = 120000 } = options;
     const cli = await get(waitMs);
+    // 插件自己装的 CLI 用隔离的 auth/config 目录，卸载即清；用户已有的 CLI 沿用其默认
+    // 登录态，插件不接管也不破坏用户原来的登录。
+    const envForCli = cli.source === "plugin" ? cliEnv(dataDir, env) : env;
     const result = await runProcess(cli.path, [...prefixArgs, ...args], {
-      env: cliEnv(dataDir, env),
+      env: envForCli,
       timeoutMs,
       spawnImpl,
     });

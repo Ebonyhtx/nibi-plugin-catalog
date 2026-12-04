@@ -16,39 +16,37 @@
         "path": "catalog/douyin-open-cli/adapter"
       },
       "icon": "https://raw.githubusercontent.com/Ebonyhtx/nibi-plugin-catalog/main/assets/douyin-open-cli/logo.png",
-      "listing": {
-        "displayName_i18n": {
-          "zh-CN": "抖音开放 CLI",
-          "en": "Douyin Open CLI"
-        },
-        "description": "NIBI connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing.",
-        "description_i18n": {
-          "zh-CN": "抖音开放平台官方命令行工具的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询作品、搜索内容、查看用户资料，并在确认后发布视频。",
-          "en": "NIBI connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing."
-        },
-        "category": "developer-tools",
-        "author": {
-          "name": "抖音开放平台"
-        },
-        "homepage": "https://open.douyin.com/",
-        "termsOfService": "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html",
-        "publisherType": "community",
-        "publisherClass": "platform",
-        "maintainedBy": "upstream",
-        "branding": {
-          "logo": "assets/douyin-open-cli/logo.png",
-          "logoSource": "https://lf3-static.bytednsdoc.com/obj/eden-cn/kuLauvyM-tyvmahsWulwV-upfbvK/ljhwZthlaukjlkulzlp/pc/Logo.png",
-          "trademarkOwner": "抖音 / 字节跳动",
-          "guidelines": "https://open.douyin.com/"
-        },
-        "legal": {
-          "copyright": "© Douyin / ByteDance",
-          "license": "抖音开放平台开发者协议与抖音开放 CLI 使用说明",
-          "termsUrl": "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html"
-        }
+      "displayName_i18n": {
+        "zh-CN": "抖音开放 CLI",
+        "en": "Douyin Open CLI"
+      },
+      "description": "NIBI connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing.",
+      "description_i18n": {
+        "zh-CN": "抖音开放平台官方命令行工具的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询作品、搜索内容、查看用户资料，并在确认后发布视频。",
+        "en": "NIBI connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing."
+      },
+      "category": "developer-tools",
+      "author": {
+        "name": "抖音开放平台"
+      },
+      "homepage": "https://open.douyin.com/",
+      "termsOfService": "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html",
+      "publisherType": "community",
+      "publisherClass": "platform",
+      "maintainedBy": "upstream",
+      "branding": {
+        "logo": "assets/douyin-open-cli/logo.png",
+        "logoSource": "https://lf3-static.bytednsdoc.com/obj/eden-cn/kuLauvyM-tyvmahsWulwV-upfbvK/ljhwZthlaukjlkulzlp/pc/Logo.png",
+        "trademarkOwner": "抖音 / 字节跳动",
+        "guidelines": "https://open.douyin.com/"
+      },
+      "legal": {
+        "copyright": "© Douyin / ByteDance",
+        "license": "抖音开放平台开发者协议与抖音开放 CLI 使用说明",
+        "termsUrl": "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html"
       }
     }
   ],
-  "revision": 2,
-  "generatedAt": "2026-12-04T10:40:51.901Z"
+  "revision": 3,
+  "generatedAt": "2026-12-04T10:51:31.393Z"
 }

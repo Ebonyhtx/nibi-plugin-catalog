@@ -23,8 +23,9 @@ test("marketplace document keeps platform classification and community compatibi
   assert.equal(plugin.name, "douyin-open-cli");
   assert.equal(plugin.source.repo, "Ebonyhtx/nibi-plugin-catalog");
   assert.equal(plugin.source.path, "catalog/douyin-open-cli/adapter");
-  assert.equal(plugin.listing.publisherClass, "platform");
-  assert.equal(plugin.listing.publisherType, "community");
-  assert.equal(plugin.listing.maintainedBy, "upstream");
+  assert.equal(plugin.publisherClass, "platform");
+  assert.equal(plugin.publisherType, "community");
+  assert.equal(plugin.maintainedBy, "upstream");
+  assert.equal(plugin.listing, undefined);
   assert.match(plugin.icon, /^https:\/\/raw\.githubusercontent\.com\//);
 });

@@ -1,0 +1,59 @@
+{
+  "$schema": "../../schema/entry.schema.json",
+  "id": "douyin-open-cli",
+  "name": "douyin-open-cli",
+  "version": "0.1.0",
+  "displayName": {
+    "zh-CN": "抖音开放 CLI",
+    "en": "Douyin Open CLI"
+  },
+  "description": {
+    "zh-CN": "抖音开放平台官方命令行工具的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询作品、搜索内容、查看用户资料，并在确认后发布视频。",
+    "en": "NIBI connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing."
+  },
+  "publisherClass": "platform",
+  "maintainedBy": "upstream",
+  "publisher": {
+    "name": "抖音开放平台",
+    "homepage": "https://open.douyin.com/"
+  },
+  "branding": {
+    "logo": "assets/douyin-open-cli/logo.png",
+    "logoSource": "https://lf3-static.bytednsdoc.com/obj/eden-cn/kuLauvyM-tyvmahsWulwV-upfbvK/ljhwZthlaukjlkulzlp/pc/Logo.png",
+    "trademarkOwner": "抖音 / 字节跳动",
+    "guidelines": "https://open.douyin.com/"
+  },
+  "legal": {
+    "copyright": "© Douyin / ByteDance",
+    "license": "抖音开放平台开发者协议与抖音开放 CLI 使用说明",
+    "termsUrl": "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html"
+  },
+  "upstream": {
+    "homepage": "https://open.douyin.com/",
+    "installGuide": "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md",
+    "docs": "https://open.douyin.com/",
+    "versionCommand": "douyin-open-cli --version",
+    "latestVersion": "1.0.1",
+    "platforms": [
+      "windows-x64",
+      "windows-arm64",
+      "macos-x64",
+      "macos-arm64",
+      "linux-x64",
+      "linux-arm64"
+    ]
+  },
+  "install": {
+    "mode": "auto",
+    "version": "1.0.1",
+    "releaseBase": "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli",
+    "checksums": "SHA256SUMS-1.0.1",
+    "binary": "douyin-open-cli"
+  },
+  "nibi": {
+    "adapterPath": "adapter",
+    "pluginName": "douyin-open-cli",
+    "minCliVersion": "1.0.1",
+    "category": "developer-tools"
+  }
+}

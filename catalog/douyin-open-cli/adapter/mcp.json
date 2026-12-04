@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "douyin-open-cli": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${NIBI_PLUGIN_ROOT}/server.mjs"
+      ],
+      "env": {
+        "NIBI_PLUGIN_ROOT": "${NIBI_PLUGIN_ROOT}",
+        "NIBI_PLUGIN_DATA": "${NIBI_PLUGIN_DATA}"
+      },
+      "timeoutMs": 180000
+    }
+  }
+}

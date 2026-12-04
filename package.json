@@ -1,0 +1,21 @@
+{
+  "name": "nibi-integrations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NIBI curated directory of official CLIs and tools, with thin adapters.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-marketplace.mjs",
+    "check": "node scripts/build-marketplace.mjs --check",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ebonyhtx/nibi-integrations.git"
+  }
+}

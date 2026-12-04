@@ -1,0 +1,11 @@
+Douyin Open CLI is a product of Douyin / ByteDance.
+
+This adapter is an unofficial connector maintained by NIBI. It does not
+redistribute the Douyin Open CLI binary. On first use, the adapter downloads
+the CLI from Douyin's official distribution endpoint, verifies the official
+SHA256 checksum, and installs it into the plugin's private data directory.
+The CLI remains subject to Douyin's own terms and privacy policy.
+
+"抖音", "Douyin" and the Douyin Open Platform logo are trademarks of their
+respective owners and are used here only to identify the upstream product.
+NIBI is not affiliated with or endorsed by Douyin / ByteDance.

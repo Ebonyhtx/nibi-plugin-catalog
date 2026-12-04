@@ -1,0 +1,26 @@
+# Normalize text to LF so scripts and manifests are reproducible across platforms.
+* text=auto eol=lf
+
+*.mjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# Licenses and notices are kept byte-for-byte.
+LICENSE -text
+LICENSING.md -text
+NOTICE.md -text
+THIRD-PARTY-NOTICES.md -text
+TRADEMARKS.md -text
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.zip binary

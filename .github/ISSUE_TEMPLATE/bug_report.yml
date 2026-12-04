@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a reproducible defect in a catalog entry, connector, or gate
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Do **not** include credentials, tokens, private keys, personal data, or internal hostnames.
+        For security issues, use the private reporting channel in SECURITY.md instead of this form.
+  - type: dropdown
+    id: entry
+    attributes:
+      label: Entry
+      options:
+        - douyin-open-cli
+        - Catalog / marketplace manifest
+        - Validation or build scripts
+        - CI / public repository gates
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Entry or catalog version
+      placeholder: "0.1.0 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: NIBI version, OS and architecture
+      placeholder: "NIBI 4.1.7, Windows 11 x64"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Minimal steps that reliably reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exact error code/message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: status / logs
+      description: Paste `status` output or logs after removing tokens, paths, and personal data.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I reproduced this on the latest public entry or catalog commit.
+          required: true
+        - label: I removed credentials, tokens, private paths, and personal data from this report.
+          required: true
+        - label: This is not a security vulnerability; security reports go through the private channel.
+          required: true

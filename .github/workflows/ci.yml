@@ -1,0 +1,65 @@
+name: CI
+
+# Public repository gates: public-tree policy, history/commit checks, catalog
+# validation and deterministic build. Runs on GitHub-hosted runners only.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  public-repo-policy:
+    name: public-repo-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+      - name: Public tree policy
+        run: node scripts/check-public-repo.mjs
+      - name: Public history and commit messages
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE" ] \
+             || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No base commit; skipping history/commit checks."
+            exit 0
+          fi
+          node scripts/check-public-history.mjs "$BASE..HEAD"
+          node scripts/check-commit-messages.mjs "$BASE..HEAD"
+
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+      - name: Tests
+        run: npm test
+      - name: Validate entries
+        run: npm run validate
+      - name: Build artifacts
+        run: npm run build
+      - name: Check marketplace manifest
+        run: npm run check

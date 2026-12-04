@@ -1,0 +1,17 @@
+# Dependabot version updates are limited to the pinned GitHub Actions below.
+# npm dependency maintenance is intentionally not automated as version-update
+# PRs; this repository has no runtime npm dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:30"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    # Major upgrades change the pinned action commit SHA and need manual review.
+    ignore:
+      - dependency-name: "actions/*"
+        update-types: ["version-update:semver-major"]

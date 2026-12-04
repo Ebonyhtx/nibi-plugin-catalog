@@ -11,6 +11,10 @@
   "scripts": {
     "build": "node scripts/build-marketplace.mjs",
     "check": "node scripts/build-marketplace.mjs --check",
+    "check:commit-messages": "node scripts/check-commit-messages.mjs",
+    "check:public-history": "node scripts/check-public-history.mjs",
+    "check:public-repo": "node scripts/check-public-repo.mjs",
+    "release:artifacts": "npm run build && node scripts/write-sha256sums.mjs",
     "validate": "node scripts/validate.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },

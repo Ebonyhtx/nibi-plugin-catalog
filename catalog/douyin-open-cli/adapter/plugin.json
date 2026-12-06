@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "douyin-open-cli",
-  "version": "0.1.0",
-  "description": "Connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use and exposes login, search, video and user tools.",
+  "version": "0.2.0",
+  "description": "Connector for the official Douyin Open CLI (1.0.12). Installs the CLI from Douyin's official distribution endpoint on first use and exposes QR login, video list, video text and user favorites tools.",
   "author": {
     "name": "NIBI"
   },
@@ -19,8 +19,8 @@
     "com.nibistudio.nibi": {
       "apiVersion": "1",
       "descriptionI18n": {
-        "zh-CN": "抖音开放平台官方 CLI 的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询作品、搜索内容、查看用户资料，并在确认后发布视频。",
-        "en": "NIBI connector for the official Douyin Open CLI: installs the CLI from Douyin's official endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing."
+        "zh-CN": "抖音开放平台官方 CLI（1.0.12）的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询已发布作品、提取作品文本及查看收藏列表。",
+        "en": "NIBI connector for the official Douyin Open CLI (1.0.12): installs the CLI from Douyin's official endpoint on first use, then supports QR login, listing published videos, fetching video text and reading user favorites."
       },
       "permissions": [
         "network",

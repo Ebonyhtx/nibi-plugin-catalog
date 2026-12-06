@@ -4,6 +4,7 @@ import {
   DEFAULT_RELEASE_BASE,
   DEFAULT_VERSION,
   cliEnv,
+  compareSemver,
   installCli,
   resolveCli,
   runProcess,
@@ -82,6 +83,8 @@ export function createCliRunner(input) {
     version = DEFAULT_VERSION,
     releaseBase = DEFAULT_RELEASE_BASE,
     prefixArgs = [],
+    resolveCliImpl = resolveCli,
+    installCliImpl = installCli,
   } = input;
 
   let state = { status: "idle", result: null, error: null };
@@ -108,8 +111,12 @@ export function createCliRunner(input) {
 
   async function doEnsure() {
     setState({ status: "resolving", result: null, error: null });
-    const resolved = await resolveCli({ dataDir, env, platform, prefixArgs });
-    if (resolved) {
+    const resolved = await resolveCliImpl({ dataDir, env, platform, prefixArgs });
+    const needsPluginUpgrade =
+      resolved &&
+      resolved.source === "plugin" &&
+      (!resolved.version || compareSemver(resolved.version, version) < 0);
+    if (resolved && (!needsPluginUpgrade || !autoInstall)) {
       setState({ status: "ready", result: resolved, error: null });
       return resolved;
     }
@@ -119,8 +126,12 @@ export function createCliRunner(input) {
       throw error;
     }
     setState({ status: "installing", result: null, error: null });
-    logger("douyin-open-cli not found; installing from the official distribution endpoint");
-    const installed = await installCli({
+    logger(
+      needsPluginUpgrade
+        ? `installed douyin-open-cli ${resolved.version ?? "unknown"} is older than ${version}; upgrading from the official distribution endpoint`
+        : "douyin-open-cli not found; installing from the official distribution endpoint",
+    );
+    const installed = await installCliImpl({
       dataDir,
       version,
       releaseBase,

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onePixelPng } from "./helpers.mjs";
@@ -61,11 +61,9 @@ function startServer(env) {
   };
 }
 
-test("MCP server exposes status, login and guarded publishing", async () => {
+test("MCP server exposes 1.0.12 status, QR login hint, 64-bit video_text and favorites", async () => {
   const dir = mkdtempSync(join(tmpdir(), "nibi-mcp-test-"));
   const qrPath = join(dir, "douyin-login-123.png");
-  const video = join(dir, "video.mp4");
-  writeFileSync(video, "fake video");
   const env = {
     ...process.env,
     NIBI_PLUGIN_DATA: join(dir, "data"),
@@ -86,8 +84,18 @@ test("MCP server exposes status, login and guarded publishing", async () => {
 
     const listed = await server.request("tools/list", {});
     const names = listed.tools.map((tool) => tool.name);
-    for (const name of ["status", "auth_begin", "auth_complete", "video_list", "video_publish"]) {
+    for (const name of [
+      "status",
+      "auth_begin",
+      "auth_complete",
+      "video_list",
+      "video_text",
+      "user_favorites",
+    ]) {
       assert.ok(names.includes(name), `missing tool ${name}`);
+    }
+    for (const removed of ["video_get", "video_publish", "search", "user_profile", "user_follower_count"]) {
+      assert.ok(!names.includes(removed), `removed tool ${removed} should not exist`);
     }
 
     const status = await server.request("tools/call", { name: "status", arguments: {} });
@@ -97,28 +105,26 @@ test("MCP server exposes status, login and guarded publishing", async () => {
     const begin = await server.request("tools/call", { name: "auth_begin", arguments: {} });
     assert.equal(begin.structuredContent.data.status, "pending");
     assert.ok(begin.content.some((item) => item.type === "image"));
+    assert.ok(
+      begin.content.some(
+        (item) => item.type === "text" && item.text.includes("![抖音登录二维码]("),
+      ),
+    );
 
-    const dryRun = await server.request("tools/call", {
-      name: "video_publish",
-      arguments: { file: video, title: "demo" },
+    const longId = "7612345678901234567";
+    const textResult = await server.request("tools/call", {
+      name: "video_text",
+      arguments: { video_id: longId },
     });
-    assert.equal(dryRun.structuredContent.data.dry_run, true);
-    assert.ok(dryRun.structuredContent.data.args.includes("--dry-run"));
-    assert.ok(!dryRun.structuredContent.data.args.includes("--yes"));
+    assert.equal(textResult.structuredContent.data.item_id, longId);
+    assert.equal(textResult.structuredContent.data.high_quality_text, "测试视频正文");
 
-    const confirmed = await server.request("tools/call", {
-      name: "video_publish",
-      arguments: { file: video, title: "demo", confirm: true },
+    const favorites = await server.request("tools/call", {
+      name: "user_favorites",
+      arguments: { count: 5 },
     });
-    assert.equal(confirmed.structuredContent.data.dry_run, false);
-    assert.ok(confirmed.structuredContent.data.args.includes("--yes"));
-
-    const search = await server.request("tools/call", {
-      name: "search",
-      arguments: { keyword: "美食", kind: "video", count: 2 },
-    });
-    assert.equal(search.structuredContent.data.kind, "video");
-    assert.equal(search.structuredContent.data.keyword, "美食");
+    assert.equal(favorites.structuredContent.data.count, 5);
+    assert.ok(favorites.structuredContent.data.args.includes("favorites"));
   } finally {
     server.close();
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });

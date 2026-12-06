@@ -79,7 +79,7 @@ export function createMcpServer(input) {
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name, version },
           instructions:
-            "Use these tools to operate the official Douyin Open CLI. Call status first; login uses a QR code. Never publish without explicit user confirmation.",
+            "Use these tools to operate the official Douyin Open CLI (1.0.12+): call status first; during QR login, embed data.qr_image_path via Markdown image syntax in the reply body and format data.verification_url as a clickable Markdown link; read-only tools are video_list, video_text, and user_favorites (keep large numeric video_id values as strings).",
         },
       };
     }

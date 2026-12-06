@@ -1,10 +1,10 @@
-import { statSync } from "node:fs";
 import { cliErrorFromJson, readQrImage } from "./cli.mjs";
 
 const GUIDE_URL =
   "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md";
 const TERMS_URL =
   "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/microapp/86028a46-aa98-44d8-96eb-7b6add11cbe9.html";
+const POSITIVE_INT_ID_PATTERN = /^[1-9]\d*$/;
 
 function objectSchema(properties = {}, required = []) {
   return {
@@ -60,7 +60,21 @@ function authHint(data) {
   if (!data || typeof data !== "object") return null;
   if (data.logged_in === true) return "登录成功。";
   if (data.status === "pending") {
-    return "请用抖音「扫一扫」扫描二维码，并在手机上确认；确认后回复我，我再检查登录结果。";
+    const qrPath =
+      typeof data.qr_image_path === "string" && data.qr_image_path.trim()
+        ? data.qr_image_path.trim().replace(/\\/g, "/")
+        : null;
+    return [
+      qrPath
+        ? `请在发给用户的同一条消息正文中直接嵌入二维码图片：![抖音登录二维码](${qrPath})（NIBI 工具卡片不会直接向用户展示 MCP image 块）。`
+        : null,
+      data.verification_url
+        ? "同时将 data.verification_url 写成普通 Markdown 链接 [点击前往抖音授权页](<verification_url>)，不要塞进反引号代码块以免超长链接溢出屏幕。"
+        : null,
+      "请用户用抖音「扫一扫」确认后回复，再调用 auth_complete 检查结果。",
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
   if (data.status === "expired" || data.expired === true) {
     return "二维码已过期，请重新发起登录。";
@@ -197,12 +211,13 @@ export function createTools(input) {
 
   const videoList = {
     name: "video_list",
-    description: "列出当前授权用户已发布的抖音作品（只读）。",
+    description: "列出当前授权用户已发布的抖音作品（只读，时间单位毫秒，每次 1–30 条）。",
     inputSchema: objectSchema({
       count: number("返回数量，1–30，默认 20。", 1, 30),
-      max_time: number("排他上界时间戳（毫秒），默认当前时间。"),
-      min_time: number("包含下界时间戳（毫秒）。"),
-      type: text("媒体类型过滤，例如 video / image。"),
+      max_time: number("排他上界时间戳（Unix 毫秒），默认当前时间。"),
+      min_time: number("包含下界时间戳（Unix 毫秒）。"),
+      type: text("媒体类型过滤，例如 video。"),
+      extra: text("可选业务扩展串。"),
     }),
     handler: async (args) => {
       const cliArgs = ["video", "list", "--output", "json"];
@@ -210,133 +225,60 @@ export function createTools(input) {
       if (args.max_time !== undefined) cliArgs.push("--max-time", String(args.max_time));
       if (args.min_time !== undefined) cliArgs.push("--min-time", String(args.min_time));
       if (args.type) cliArgs.push("--type", String(args.type));
+      if (args.extra) cliArgs.push("--extra", String(args.extra));
       const json = await runJson(runner, cliArgs, { timeoutMs: 120000 });
       return jsonResult(json);
     },
   };
 
-  const videoGet = {
-    name: "video_get",
-    description: "按 video_id 获取一条抖音作品的详情（只读）。",
+  const videoText = {
+    name: "video_text",
+    description:
+      "提取作品关联文本（high_quality_text，对应官方 CLI video text / parse）。请传字符串形式的作品 ID 以保留 64 位整数精度。",
     inputSchema: objectSchema(
       {
-        video_id: number("数字作品 ID。", 1),
+        video_id: {
+          type: "string",
+          pattern: "^[1-9]\\d*$",
+          description: "正整数作品 ID（字符串形式，避免 19 位 64 位 ID 在 JSON 中精度丢失）。",
+        },
       },
       ["video_id"],
     ),
     handler: async (args) => {
+      const videoId =
+        typeof args.video_id === "number" && Number.isSafeInteger(args.video_id)
+          ? String(args.video_id)
+          : String(args.video_id ?? "").trim();
+      if (!POSITIVE_INT_ID_PATTERN.test(videoId)) {
+        throw new Error(`invalid video_id: ${String(args.video_id ?? "")}`);
+      }
       const json = await runJson(
         runner,
-        ["video", "get", "--video-id", String(args.video_id), "--output", "json"],
+        ["video", "text", "--video-id", videoId, "--output", "json"],
         { timeoutMs: 120000 },
       );
       return jsonResult(json);
     },
   };
 
-  const search = {
-    name: "search",
-    description: "使用抖音 V3 搜索内容或用户（只读）。",
-    inputSchema: objectSchema(
-      {
-        keyword: text("搜索关键词。"),
-        kind: {
-          type: "string",
-          enum: ["all", "video", "users", "image_text"],
-          description: "搜索类型，默认 all。",
-        },
-        count: number("每页数量；实际上限由服务端决定。", 1, 50),
-        cursor: number("上一页返回的 cursor。"),
-        sort_type: number("0=相关度，1=点赞，2=最新。", 0, 2),
-        publish_time: {
-          type: "number",
-          enum: [0, 1, 7, 180],
-          description: "发布时间窗口：0=不限，1=一天，7=七天，180=半年。",
-        },
-        duration: text("时长过滤：空=不限，0=一分钟内，1~5=1–5 分钟，5~10000=5 分钟以上。"),
-        search_id: text("首页返回的 search_id，翻页时必填。"),
-        filter: text("用户搜索的服务端过滤串（仅 kind=users）。"),
-      },
-      ["keyword"],
-    ),
+  const userFavorites = {
+    name: "user_favorites",
+    description: "查询当前授权用户收藏的抖音作品（只读，时间单位为微秒，每次 1–30 条）。",
+    inputSchema: objectSchema({
+      count: number("返回数量，1–30，默认 20。", 1, 30),
+      max_time: number("排他上界时间戳（Unix 微秒），默认当前时间。"),
+      min_time: number("包含下界时间戳（Unix 微秒）。"),
+      extra: text("可选业务扩展串。"),
+    }),
     handler: async (args) => {
-      const kind = args.kind || "all";
-      if (!["all", "video", "users", "image_text"].includes(kind)) {
-        throw new Error(`unsupported search kind: ${String(kind)}`);
-      }
-      const subcommand = kind === "image_text" ? "image-text" : kind;
-      const cliArgs = ["search", subcommand, "--keyword", String(args.keyword), "--output", "json"];
+      const cliArgs = ["user", "favorites", "--output", "json"];
       if (args.count !== undefined) cliArgs.push("--count", String(args.count));
-      if (args.cursor !== undefined) cliArgs.push("--cursor", String(args.cursor));
-      if (args.sort_type !== undefined) cliArgs.push("--sort-type", String(args.sort_type));
-      if (args.publish_time !== undefined) cliArgs.push("--publish-time", String(args.publish_time));
-      if (args.duration) cliArgs.push("--duration", String(args.duration));
-      if (args.search_id) cliArgs.push("--search-id", String(args.search_id));
-      if (args.filter && kind === "users") cliArgs.push("--filter", String(args.filter));
+      if (args.max_time !== undefined) cliArgs.push("--max-time", String(args.max_time));
+      if (args.min_time !== undefined) cliArgs.push("--min-time", String(args.min_time));
+      if (args.extra) cliArgs.push("--extra", String(args.extra));
       const json = await runJson(runner, cliArgs, { timeoutMs: 120000 });
       return jsonResult(json);
-    },
-  };
-
-  const userProfile = {
-    name: "user_profile",
-    description: "获取当前授权用户的抖音资料（只读）。",
-    inputSchema: objectSchema({}),
-    handler: async () => {
-      const json = await runJson(runner, ["user", "profile", "--output", "json"], {
-        timeoutMs: 120000,
-      });
-      return jsonResult(json);
-    },
-  };
-
-  const userFollowerCount = {
-    name: "user_follower_count",
-    description: "获取当前授权用户的公开粉丝数（只读）。",
-    inputSchema: objectSchema({}),
-    handler: async () => {
-      const json = await runJson(runner, ["user", "follower-count", "--output", "json"], {
-        timeoutMs: 120000,
-      });
-      return jsonResult(json);
-    },
-  };
-
-  const videoPublish = {
-    name: "video_publish",
-    description:
-      "发布视频。默认 dry-run；只有用户明确说“确认发布”后才传 confirm=true，工具才会加 --yes。",
-    inputSchema: objectSchema(
-      {
-        file: text("本地视频文件路径。"),
-        title: text("视频标题。"),
-        dry_run: boolean("默认 true；为 false 也仍要 confirm=true 才会真正发布。"),
-        confirm: boolean("用户明确确认后才传 true。"),
-        retries: number("上传重试次数 0–3。", 0, 3),
-      },
-      ["file"],
-    ),
-    handler: async (args) => {
-      const file = String(args.file || "");
-      try {
-        if (!statSync(file).isFile()) throw new Error("not a file");
-      } catch {
-        throw new Error(`video file not found: ${file}`);
-      }
-      const confirmed = args.confirm === true;
-      const cliArgs = ["video", "publish", "--file", file, "--output", "json"];
-      if (args.title) cliArgs.push("--title", String(args.title));
-      if (args.retries !== undefined) cliArgs.push("--retries", String(args.retries));
-      cliArgs.push(confirmed ? "--yes" : "--dry-run");
-      const json = await runJson(runner, cliArgs, { timeoutMs: 600000 });
-      return jsonResult({
-        ...json,
-        data: {
-          ...(json.data ?? {}),
-          confirmed,
-          dry_run: !confirmed,
-        },
-      });
     },
   };
 
@@ -347,11 +289,8 @@ export function createTools(input) {
     authComplete,
     authLogout,
     videoList,
-    videoGet,
-    search,
-    userProfile,
-    userFollowerCount,
-    videoPublish,
+    videoText,
+    userFavorites,
   ];
 
   return tools;

@@ -2,14 +2,14 @@
   "$schema": "../../schema/entry.schema.json",
   "id": "douyin-open-cli",
   "name": "douyin-open-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": {
     "zh-CN": "抖音开放 CLI",
     "en": "Douyin Open CLI"
   },
   "description": {
-    "zh-CN": "抖音开放平台官方命令行工具的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询作品、搜索内容、查看用户资料，并在确认后发布视频。",
-    "en": "NIBI connector for the official Douyin Open CLI. Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, video listing, search, user profile and confirmed video publishing."
+    "zh-CN": "抖音开放平台官方命令行工具（1.0.12）的 NIBI 连接器：首次使用自动从抖音官方源安装 CLI，扫码登录后可查询已发布作品、作品文本与个人收藏作品。",
+    "en": "NIBI connector for the official Douyin Open CLI (1.0.12). Installs the CLI from Douyin's official distribution endpoint on first use, then supports QR login, listing published videos, fetching video text, and listing user favorites."
   },
   "publisherClass": "platform",
   "maintainedBy": "upstream",
@@ -33,7 +33,7 @@
     "installGuide": "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md",
     "docs": "https://open.douyin.com/",
     "versionCommand": "douyin-open-cli --version",
-    "latestVersion": "1.0.1",
+    "latestVersion": "1.0.12",
     "platforms": [
       "windows-x64",
       "windows-arm64",
@@ -45,15 +45,15 @@
   },
   "install": {
     "mode": "auto",
-    "version": "1.0.1",
+    "version": "1.0.12",
     "releaseBase": "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli",
-    "checksums": "SHA256SUMS-1.0.1",
+    "checksums": "SHA256SUMS-1.0.12",
     "binary": "douyin-open-cli"
   },
   "nibi": {
     "adapterPath": "adapter",
     "pluginName": "douyin-open-cli",
-    "minCliVersion": "1.0.1",
+    "minCliVersion": "1.0.12",
     "category": "developer-tools"
   }
 }

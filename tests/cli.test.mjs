@@ -52,7 +52,7 @@ test("createCliRunner uses the resolved CLI and parses JSON", async () => {
       prefixArgs: [fakeCli],
     });
     const cli = await runner.ensure();
-    assert.equal(cli.version, "1.0.1");
+    assert.equal(cli.version, "1.0.12");
 
     const status = await runner.run(["auth", "status", "--output", "json"]);
     assert.equal(status.json.data.logged_in, false);
@@ -66,4 +66,23 @@ test("createCliRunner uses the resolved CLI and parses JSON", async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
+});
+
+test("createCliRunner upgrades outdated plugin-managed 1.0.1 CLI automatically", async () => {
+  await withTempDir(async (dir) => {
+    let upgradedTo = null;
+    const runner = createCliRunner({
+      dataDir: dir,
+      version: "1.0.12",
+      autoInstall: true,
+      resolveCliImpl: async () => ({ path: join(dir, "cli", "1.0.1", "douyin"), version: "1.0.1", source: "plugin" }),
+      installCliImpl: async ({ version }) => {
+        upgradedTo = version;
+        return { path: join(dir, "cli", version, "douyin"), version, source: "plugin", reused: false };
+      },
+    });
+    const cli = await runner.ensure();
+    assert.equal(upgradedTo, "1.0.12");
+    assert.equal(cli.version, "1.0.12");
+  });
 });

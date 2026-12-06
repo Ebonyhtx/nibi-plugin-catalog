@@ -24,7 +24,7 @@ catalog entry and the connector.
 
 | Product | Upstream | What you can do | Status |
 | --- | --- | --- | --- |
-| [Douyin Open CLI](catalog/douyin-open-cli/) | Douyin Open Platform | QR login, list videos, search content, read user profile, publish after confirmation | Available |
+| [Douyin Open CLI](catalog/douyin-open-cli/) | Douyin Open Platform | QR login, list published videos, extract video text, list user favorites | Available |
 
 More platforms (Cloudflare, GitHub CLI, Tencent Cloud, and others) will follow the
 same format.

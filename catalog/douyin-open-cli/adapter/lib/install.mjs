@@ -14,10 +14,12 @@ import {
 import { delimiter, join } from "node:path";
 import { extractArchive } from "./archive.mjs";
 
-export const DEFAULT_VERSION = "1.0.1";
+export const DEFAULT_VERSION = "1.0.12";
 export const DEFAULT_RELEASE_BASE =
   "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli";
 export const DEFAULT_CHECKSUMS = `SHA256SUMS-${DEFAULT_VERSION}`;
+
+const TRANSIENT_FS_ERROR_CODES = new Set(["EPERM", "EACCES", "EBUSY", "ENOTEMPTY"]);
 
 const VERSION_PATTERN = /(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/;
 const MAX_ARCHIVE_BYTES = 256 * 1024 * 1024;
@@ -102,11 +104,46 @@ export function readInstallState(dataDir) {
   }
 }
 
-function writeInstallState(dataDir, state) {
+function delay(ms) {
+  return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
+}
+
+async function renameWithRetry(
+  sourcePath,
+  targetPath,
+  { renameImpl = renameSync, retries = 10, baseDelayMs = 80 } = {},
+) {
+  let attempt = 0;
+  while (true) {
+    try {
+      renameImpl(sourcePath, targetPath);
+      return;
+    } catch (error) {
+      if (
+        !error ||
+        typeof error !== "object" ||
+        !TRANSIENT_FS_ERROR_CODES.has(error.code) ||
+        attempt >= retries
+      ) {
+        throw error;
+      }
+      attempt += 1;
+      // Windows 刚跑完 `--version` 探针后 Defender 或句柄尚未完全释放，目录重命名易瞬态报 EPERM。
+      await delay(Math.min(baseDelayMs * attempt, 500));
+    }
+  }
+}
+
+async function writeInstallState(dataDir, state, renameImpl = renameSync) {
   const path = join(dataDir, "install-state.json");
   const temp = `${path}.tmp-${process.pid}`;
   writeFileSync(temp, `${JSON.stringify(state, null, 2)}\n`, "utf8");
-  renameSync(temp, path);
+  try {
+    await renameWithRetry(temp, path, { renameImpl });
+  } catch (error) {
+    rmSync(temp, { force: true });
+    throw error;
+  }
 }
 
 export async function downloadBuffer(
@@ -116,7 +153,7 @@ export async function downloadBuffer(
   const response = await fetchImpl(url, {
     redirect: "follow",
     signal: AbortSignal.timeout(timeoutMs),
-    headers: { "user-agent": "nibi-douyin-open-cli/0.1.0" },
+    headers: { "user-agent": "nibi-douyin-open-cli/0.2.0" },
   });
   if (!response.ok) {
     throw new Error(`download failed: ${response.status} ${response.statusText} (${url})`);
@@ -324,6 +361,7 @@ export async function installCli(input = {}) {
     logger = () => {},
     env = process.env,
     probe = probeVersion,
+    renameImpl = renameSync,
   } = input;
 
   if (!dataDir) throw new Error("dataDir is required");
@@ -364,17 +402,23 @@ export async function installCli(input = {}) {
     });
     if (!probed) throw new Error("installed binary failed the --version smoke test");
 
-    if (existsSync(finalDir)) rmSync(finalDir, { recursive: true, force: true });
+    if (existsSync(finalDir)) {
+      rmSync(finalDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 80 });
+    }
     mkdirSync(join(dataDir, "cli"), { recursive: true });
-    renameSync(staging, finalDir);
+    await renameWithRetry(staging, finalDir, { renameImpl });
     const installedAt = new Date().toISOString();
-    writeInstallState(dataDir, {
-      version,
-      sha256: actual,
-      path: finalBinary,
-      installedAt,
-      source: archiveUrl,
-    });
+    await writeInstallState(
+      dataDir,
+      {
+        version,
+        sha256: actual,
+        path: finalBinary,
+        installedAt,
+        source: archiveUrl,
+      },
+      renameImpl,
+    );
     return {
       path: finalBinary,
       version: probed,
